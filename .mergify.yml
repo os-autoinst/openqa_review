@@ -9,7 +9,7 @@ pull_request_rules:
       - and: &base_checks
         - -label~=^acceptance-tests-needed|not-ready
         - base=master
-        - "status-success~=test"
+        - "check-success~=test"
         - "#check-failure=0"
         - "#check-pending=0"
         - linear-history
