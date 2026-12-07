@@ -2,8 +2,12 @@ name: Test
 
 on: [push, pull_request]
 
+
+permissions: {}
 jobs:
   test:
+    permissions:
+      contents: read
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -33,6 +37,8 @@ jobs:
         PYTEST_ADDOPTS: "-vv --durations=10"
 
   extra:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
