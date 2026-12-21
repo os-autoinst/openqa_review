@@ -31,6 +31,7 @@ if TYPE_CHECKING:
 
     from pytest_mock import MockerFixture
 
+from openqa_review import browser as browser_module
 from openqa_review import openqa_review  # SUT
 from openqa_review.browser import Browser, BugzillaError, DownloadError
 
@@ -686,6 +687,35 @@ def test_browser_decode_content() -> None:
     with pytest.raises(DownloadError) as e:
         browser._decode_content("http://example.com", "", as_json=True)
         assert "Unable to decode JSON" in str(e)
+
+
+def test_bugzilla_retries_without_sleeping_after_last_attempt(mocker: MockerFixture) -> None:
+    args = cache_test_args_factory()
+    args.retries = 3
+    browser = browser_factory(args)
+    get_json = mocker.patch.object(
+        browser, "get_json", return_value={"error": {"code": 500, "message": "database outage"}}
+    )
+
+    with pytest.raises(BugzillaError):
+        browser.json_rpc_get("https://bugzilla.opensuse.org/jsonrpc.cgi", "Bug.get", {})
+
+    assert get_json.call_count == 2
+    browser_module.time.sleep.assert_called_once_with(2)
+
+
+def test_http_retry_backoff_covers_long_bugzilla_outages(mocker: MockerFixture) -> None:
+    args = cache_test_args_factory()
+    args.retries = 12
+    browser = browser_factory(args)
+    adapter = mocker.patch("openqa_review.browser.HTTPAdapter")
+    session = mocker.patch("openqa_review.browser.requests.Session").return_value
+    session.get.return_value.content = b"{}"
+
+    assert browser._get("https://bugzilla.opensuse.org/") == "{}"
+    retry = adapter.call_args.kwargs["max_retries"]
+    assert retry.total == 12
+    assert retry.backoff_max == 600
 
 
 def issue_factory(bugref: str, bugref_href: str, args: Namespace) -> openqa_review.Issue:

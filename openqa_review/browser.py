@@ -235,7 +235,12 @@ class Browser:
         having to run a separate openssl command.  Without pyOpenSSL the original
         SSL error is re-raised unchanged.
         """
-        retries = Retry(total=self.retries, backoff_factor=2, status_forcelist=[429, 500, 502, 503, 504])
+        retries = Retry(
+            total=self.retries,
+            backoff_factor=2,
+            backoff_max=600,
+            status_forcelist=[429, 500, 502, 503, 504],
+        )
         http = requests.Session()
         parsed_url = urlparse(url)
         http.mount(f"{parsed_url.scheme}://", HTTPAdapter(max_retries=retries))
@@ -312,8 +317,9 @@ class Browser:
 
         Bugzilla error code 101 (bug not found) is raised immediately as
         ``BugNotFoundError`` without retrying because the bug will not appear
-        between retries.  All other error codes are retried up to ``self.retries``
-        times with exponential back-off before raising ``BugzillaError``.
+        between retries.  All other error codes are attempted up to
+        ``self.retries - 1`` times with exponential back-off before raising
+        ``BugzillaError``.
         """
         absolute_url = url if not url.startswith("/") else urljoin("http://dummy/", str(url))
         params = self._params_with_login(params)
@@ -331,18 +337,19 @@ class Browser:
             if error := response.get("error"):
                 if error["code"] == BUGZILLA_BUG_NOT_FOUND_CODE:
                     raise BugNotFoundError(get_url, error["code"], error["message"])
-                sleep_time = 2**i
-                log.warning(
-                    "Bugzilla returned error %s accessing %s, retrying in %ss try %s",
-                    error["code"],
-                    get_url,
-                    sleep_time,
-                    i,
-                )
-                time.sleep(sleep_time)
+                if i + 1 < self.retries:
+                    sleep_time = 2**i
+                    log.warning(
+                        "Bugzilla returned error %s accessing %s, retrying in %ss try %s",
+                        error["code"],
+                        get_url,
+                        sleep_time,
+                        i,
+                    )
+                    time.sleep(sleep_time)
                 continue
             return response
-        if error:  # pragma: no cover
+        if error:
             raise BugzillaError(get_url, error["code"], error["message"])
         return None  # pragma: no cover
 

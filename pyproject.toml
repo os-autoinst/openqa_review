@@ -26,7 +26,7 @@ dependencies = [
     "PyYAML",
     "requests",
     "sortedcontainers",
-    "urllib3",
+    "urllib3>=2.0",
 ]
 
 [project.scripts]
