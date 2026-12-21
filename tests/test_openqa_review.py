@@ -82,7 +82,7 @@ def browser_factory(args: Namespace | None = None) -> Browser:
 
 
 @contextlib.contextmanager
-def TemporaryDirectory() -> Generator[str, None, None]:  # ruff: ignore[invalid-function-name]
+def TemporaryDirectory() -> Generator[str, None, None]:  # ruff: ignore[non-lowercase-function-name]
     temp_dir = tempfile.mkdtemp()
     yield temp_dir
     shutil.rmtree(temp_dir)
