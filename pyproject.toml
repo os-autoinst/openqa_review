@@ -26,7 +26,7 @@ dependencies = [
     "PyYAML",
     "requests",
     "sortedcontainers",
-    "urllib3",
+    "urllib3>=2.0",
 ]
 
 [project.scripts]
@@ -130,12 +130,12 @@ extend-select = [
 ]
 
 ignore = [
-    "incorrect-blank-line-before-class",
+    "incorrect-blank-line-before-class-docstring",
     "len-test",
-    "multi-line-summary-second-line",
+    "multiline-docstring-summary-on-first-line",
     "too-many-public-methods",
-    "docstring-missing-returns",
-    "docstring-missing-exception",
+    "missing-docstring-returns-section",
+    "undocumented-raised-exception",
     "missing-trailing-comma",
     "missing-todo-link",
     "line-contains-todo",
@@ -148,7 +148,7 @@ max-complexity = 9
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = [
-    "magic-value-comparison", "any-type", "too-many-arguments", "assert", "hardcoded-password-string", "hardcoded-password-func-arg", "too-many-positional-arguments", "undocumented-public-function",
+    "magic-value-comparison", "any-type", "too-many-parameters", "assert", "hardcoded-password-string", "hardcoded-password-argument", "too-many-positional-parameters", "undocumented-public-function",
     "implicit-namespace-package",  # tests intentionally has no __init__.py; using pytest importlib mode
     "pytest-raises-too-broad", "pytest-raises-with-multiple-statements", "pytest-assert-in-except",  # pre-existing pytest style
     "private-member-access", "unused-unpacked-variable", "commented-out-code",  # pre-existing issues for future work
