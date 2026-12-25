@@ -28,14 +28,14 @@ from openqa_review.tumblesle_release import UnsupportedRsyncArgsError
 
 
 @contextlib.contextmanager
-def TemporaryDirectory() -> Generator[str, None, None]:  # ruff: ignore[invalid-function-name]
+def TemporaryDirectory() -> Generator[str, None, None]:  # ruff: ignore[non-lowercase-function-name]
     temp_dir = tempfile.mkdtemp()
     yield temp_dir
     shutil.rmtree(temp_dir)
 
 
 @contextlib.contextmanager
-def TumblesleDirectory(args: Namespace) -> Generator[str, None, None]:  # ruff: ignore[invalid-function-name]
+def TumblesleDirectory(args: Namespace) -> Generator[str, None, None]:  # ruff: ignore[non-lowercase-function-name]
     with TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
         args.src = str(tmp_path / "src") + "/"
